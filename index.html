@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mnémosyne, musée du futur</title>
+<meta name="description" content="Mnémosyne : un musée numérique et immersif des réussites de l'Humanité entre 2006 et 2046. Nuit de l'Info 2026.">
+<meta name="theme-color" content="#060a1c">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%23ffd27a'/%3E%3Ccircle cx='21' cy='12' r='12' fill='%23060a1c'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Syne:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/museum.css">
+</head>
+<body>
+<a class="skip" href="#main">Aller au contenu</a>
+<canvas id="bg" aria-hidden="true"></canvas>
+<div id="veil" aria-hidden="true"></div>
+
+<header id="hud" hidden>
+  <a class="brand" href="#hall" aria-label="Mnémosyne, retour à la rotonde">
+    <svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="13" fill="#ffd27a"/><circle cx="21" cy="12" r="11" fill="#060a1c"/></svg>
+    <span>Mnémosyne</span>
+  </a>
+  <button class="menu-btn" id="menuBtn" type="button" aria-expanded="false" aria-controls="nav">Plan</button>
+  <nav id="nav" aria-label="Plan du musée">
+    <a href="#hall" data-v="hall">Rotonde</a>
+    <a href="#frise" data-v="frise">La frise</a>
+    <a href="#chemin" data-v="chemin">Le chemin parcouru</a>
+    <a href="#visites" data-v="visites">Visites guidées</a>
+    <a href="#livre" data-v="livre">Livre des visiteurs</a>
+  </nav>
+  <div class="tools">
+    <div class="memory" id="memory" role="meter" aria-label="Mémoire du futur" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100" title="Vos souvenirs du futur s'effacent. Ouvrez des vitrines pour les raviver.">
+      <span class="m-label">Mémoire</span><span class="m-bar"><i></i></span><span class="m-val">100 %</span>
+    </div>
+    <button class="chip frag-count" id="fragBtn" type="button" aria-label="Fragments de mémoire retrouvés : 0 sur 7">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1l2.6 8.4L23 12l-8.4 2.6L12 23l-2.6-8.4L1 12l8.4-2.6z"/></svg><span>0/7</span>
+    </button>
+    <button class="chip" id="soundBtn" type="button" aria-pressed="false">Son</button>
+    <button class="chip" id="a11yBtn" type="button" aria-haspopup="dialog" aria-label="Accessibilité"><span class="long">Accessibilité</span><span aria-hidden="true" class="short">Aa</span></button>
+  </div>
+</header>
+
+<main id="main" tabindex="-1">
+
+  <!-- ===== INTRO ===== -->
+  <section id="v-intro" class="view" aria-labelledby="intro-title">
+    <button class="skip-intro btn ghost" id="skipIntro" type="button">Passer l'introduction</button>
+    <div class="intro-grid">
+      <div class="term" aria-live="polite" id="term"></div>
+      <div class="year-wrap" aria-hidden="true"><div class="year" id="bigYear">2026</div><div class="flash" id="flash"></div></div>
+      <div class="intro-end" id="introEnd" hidden>
+        <h1 id="intro-title">Vous êtes revenus de 2046. <span>Vos souvenirs s'effacent déjà.</span></h1>
+        <p>Il vous reste une nuit pour construire le musée de tout ce que vous avez vu, avant que l'aube ne l'efface. Mnémosyne, déesse grecque de la mémoire, lui prête son nom.</p>
+        <form class="ticket" id="ticketForm">
+          <div class="t-main">
+            <p class="t-kicker">Musée des réussites de l'Humanité · 2006 → 2046</p>
+            <p class="t-name">Mnémosyne</p>
+            <label for="visitorName">Nom du visiteur ou de la visiteuse</label>
+            <input id="visitorName" name="visitorName" autocomplete="nickname" maxlength="40" placeholder="Nuitudiant·e anonyme">
+            <button class="btn big" type="submit">Entrer dans le musée</button>
+          </div>
+          <div class="t-stub" aria-hidden="true"><span>Billet</span><b id="ticketNo">2026-0000</b><span>Valable une nuit, et pour toujours</span></div>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== ROTONDE ===== -->
+  <section id="v-hall" class="view" aria-labelledby="hall-title">
+    <div class="hall-head">
+      <h1 id="hall-title">La Rotonde</h1>
+      <p>Six portails, six salles, 56 œuvres. Faites glisser pour tourner, puis franchissez un portail. Au centre, la chronosphère garde les quarante années.</p>
+      <p class="legend"><span class="lg real">Or : archive réelle (2006-2026)</span><span class="lg future">Cyan : souvenir du futur (2027-2046)</span></p>
+    </div>
+    <div class="portal-tags" id="portalTags" role="list" aria-label="Portails des salles"></div>
+    <div class="hall-foot">
+      <a class="door" href="#frise"><b>La grande frise</b><span>Quarante ans d'un seul regard</span></a>
+      <a class="door" href="#chemin"><b>Le chemin parcouru</b><span>Six courbes, du mesuré à l'imaginé</span></a>
+      <a class="door" href="#visites"><b>Visites guidées</b><span>Avec Mnémo, l'audioguide de 2046</span></a>
+      <a class="door" href="#livre"><b>Livre des visiteurs</b><span>Ajoutez votre souvenir du futur</span></a>
+    </div>
+  </section>
+
+  <!-- ===== SALLE ===== -->
+  <section id="v-salle" class="view" aria-labelledby="salle-title">
+    <div class="salle-head">
+      <div class="salle-text">
+        <p class="crumbs"><a href="#hall">Rotonde</a> <span aria-hidden="true">/</span> <span id="salleIdx"></span></p>
+        <h1 id="salle-title"></h1>
+        <p class="tagline" id="salleTag"></p>
+        <p class="intro" id="salleIntro"></p>
+        <div class="salle-stats" id="salleStats"></div>
+        <div class="filters" role="group" aria-label="Filtrer les œuvres">
+          <button class="chip on" data-f="all" type="button" aria-pressed="true">Toutes</button>
+          <button class="chip" data-f="real" type="button" aria-pressed="false">Archives réelles</button>
+          <button class="chip" data-f="future" type="button" aria-pressed="false">Souvenirs du futur</button>
+        </div>
+      </div>
+      <figure class="salle-hero">
+        <canvas id="heroCanvas" tabindex="0" aria-label="Pièce maîtresse en 3D. Faites glisser ou utilisez les flèches pour la tourner."></canvas>
+        <div class="hero-fallback" id="heroFallback"></div>
+        <figcaption id="heroCap"></figcaption>
+      </figure>
+    </div>
+    <div class="corridor-wrap">
+      <button class="nav-arrow prev" type="button" id="corPrev" aria-label="Œuvres précédentes">‹</button>
+      <ol class="corridor" id="corridor" aria-label="Vitrines de la salle, par ordre chronologique"></ol>
+      <button class="nav-arrow next" type="button" id="corNext" aria-label="Œuvres suivantes">›</button>
+    </div>
+    <nav class="salle-nav" aria-label="Autres salles">
+      <a id="sallePrev" href="#hall"></a>
+      <a id="salleNext" href="#hall"></a>
+    </nav>
+  </section>
+
+  <!-- ===== FRISE ===== -->
+  <section id="v-frise" class="view" aria-labelledby="frise-title">
+    <div class="page-head">
+      <h1 id="frise-title">La grande frise, 2006 → 2046</h1>
+      <p>Chaque pastille est une œuvre. À gauche du trait « aujourd'hui », l'archive réelle. À droite, les souvenirs du futur.</p>
+      <div class="filters" id="friseFilters" role="group" aria-label="Afficher les salles"></div>
+    </div>
+    <div class="frise-scroll" id="friseScroll" tabindex="0" aria-label="Frise chronologique, défilement horizontal">
+      <div class="frise" id="frise"></div>
+    </div>
+    <div class="scrub">
+      <label for="scrub">Voyager dans le temps</label>
+      <input type="range" id="scrub" min="2006" max="2046" value="2006">
+      <output id="scrubOut">2006</output>
+    </div>
+    <div class="scrub-list" id="scrubList" aria-live="polite"></div>
+  </section>
+
+  <!-- ===== CHEMIN PARCOURU ===== -->
+  <section id="v-chemin" class="view" aria-labelledby="chemin-title">
+    <div class="page-head">
+      <h1 id="chemin-title">Le chemin parcouru</h1>
+      <p>Des chiffres réels, mesurés entre 2006 et aujourd'hui, prolongés par ce que nous avons cru voir en 2046. Le trait d'or est l'archive. Les pointillés cyan sont des souvenirs du futur.</p>
+    </div>
+    <div class="counters">
+      <div><b>÷ 28 000</b><span>coût du séquençage d'un génome humain, de 2006 à 2023</span></div>
+      <div><b>÷ 36</b><span>prix d'un module solaire, de 2008 à 2024</span></div>
+      <div><b>18 % → 68 %</b><span>de l'Humanité connectée à Internet</span></div>
+      <div><b>÷ 2</b><span>part de l'Humanité en extrême pauvreté</span></div>
+    </div>
+    <div class="charts" id="charts"></div>
+    <p class="missing">Il manque une septième courbe. Elle commence cette nuit, avec vous. <button class="frag" type="button" data-frag="4" aria-label="Fragment de mémoire caché"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1l2.6 8.4L23 12l-8.4 2.6L12 23l-2.6-8.4L1 12l8.4-2.6z"/></svg></button></p>
+  </section>
+
+  <!-- ===== VISITES ===== -->
+  <section id="v-visites" class="view" aria-labelledby="visites-title">
+    <div class="page-head guide-head">
+      <div class="orb big" aria-hidden="true"><i></i><i></i><i></i></div>
+      <div>
+        <h1 id="visites-title">Visites guidées</h1>
+        <p>Je suis Mnémo, l'audioguide du musée. En 2046, j'accompagne les classes. Ce soir, je vous accompagne, vous. Choisissez un parcours.</p>
+        <label class="switch"><input type="checkbox" id="voiceToggle"> <span>Lire les commentaires à voix haute (synthèse vocale)</span></label>
+      </div>
+    </div>
+    <div class="tours" id="tours"></div>
+  </section>
+
+  <!-- ===== LIVRE ===== -->
+  <section id="v-livre" class="view" aria-labelledby="livre-title">
+    <div class="page-head">
+      <h1 id="livre-title">Le livre des visiteurs</h1>
+      <p>Vous aussi, vous avez vu 2046. Qu'avez-vous vu que nous avons oublié ? Déposez votre souvenir du futur : il rejoint la collection, dans ce navigateur.</p>
+    </div>
+    <div class="livre-grid">
+      <form id="guestForm" class="guest" novalidate>
+        <label for="gTitle">Nom de l'invention ou de la découverte</label>
+        <input id="gTitle" required maxlength="70" placeholder="Ex. : le parapluie à nuages">
+        <div class="two">
+          <div><label for="gYear">Année</label><input id="gYear" type="number" min="2027" max="2046" value="2038" required></div>
+          <div><label for="gWing">Salle</label><select id="gWing"></select></div>
+        </div>
+        <label for="gText">Racontez-la en quelques lignes</label>
+        <textarea id="gText" rows="4" maxlength="320" required placeholder="Qui l'a inventée ? Qu'est-ce qu'elle a changé ?"></textarea>
+        <label for="gSign">Signature</label>
+        <input id="gSign" maxlength="40">
+        <p class="form-msg" id="gMsg" aria-live="polite"></p>
+        <button class="btn" type="submit">Ajouter à la collection</button>
+      </form>
+      <div>
+        <h2 class="small-h">Collection des visiteurs</h2>
+        <ul class="guest-list" id="guestList"></ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== RÉSERVE (secrète) ===== -->
+  <section id="v-reserve" class="view" aria-labelledby="reserve-title">
+    <div class="page-head">
+      <p class="crumbs"><a href="#hall">Rotonde</a> <span aria-hidden="true">/</span> Sous-sol, porte sans numéro</p>
+      <h1 id="reserve-title">La Réserve des échecs magnifiques</h1>
+      <p>Aucun plan du musée ne mentionne cette salle. On y garde les erreurs, les fausses pistes et les refus qui ont, eux aussi, fait avancer l'Humanité.</p>
+    </div>
+    <ol class="reserve" id="reserve"></ol>
+    <p class="missing">Une erreur bien comprise vaut un fragment de mémoire. <button class="frag" type="button" data-frag="6" aria-label="Fragment de mémoire caché"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1l2.6 8.4L23 12l-8.4 2.6L12 23l-2.6-8.4L1 12l8.4-2.6z"/></svg></button></p>
+  </section>
+</main>
+
+<footer id="foot" hidden>
+  <p>Mnémosyne, musée des réussites de l'Humanité 2006-2046. Conçu pendant la Nuit de l'Info, du 3 décembre 2026 à 16 h 39 au 4 décembre à 8 h 01.</p>
+  <p>Les œuvres « archive réelle » sont des faits vérifiés, avec leur source. Les « souvenirs du futur » sont des projections imaginées. <button class="link" type="button" id="replayIntro">Revoir l'introduction</button></p>
+  <p class="hint">Il paraît qu'une salle ne figure sur aucun plan. Les anciens joueurs connaissent le code pour l'ouvrir.</p>
+</footer>
+
+<!-- ===== Vitrine ouverte ===== -->
+<dialog id="exhibit" aria-labelledby="ex-title">
+  <div class="ex">
+    <button class="close" type="button" data-close aria-label="Fermer la vitrine">×</button>
+    <div class="ex-media">
+      <canvas id="exCanvas" tabindex="0" aria-label="Objet en 3D. Faites glisser ou utilisez les flèches pour le tourner."></canvas>
+      <div class="ex-emblem" id="exEmblem" aria-hidden="true"></div>
+      <div class="fx side" id="exFxSide"></div>
+      <button class="btn ghost ex-action" id="exAction" type="button" hidden></button>
+      <p class="ex-action-msg" id="exActionMsg" aria-live="polite"></p>
+    </div>
+    <div class="ex-body">
+      <p class="ex-meta"><span class="badge" id="exBadge"></span><span id="exWing"></span></p>
+      <p class="ex-year" id="exYear"></p>
+      <h2 id="ex-title"></h2>
+      <p class="ex-lead" id="exLead"></p>
+      <div class="ex-story" id="exStory"></div>
+      <div class="path" id="exPath"></div>
+      <dl class="ex-facts" id="exFacts"></dl>
+      <div class="fx" id="exFx"></div>
+      <div class="ex-frag" id="exFrag"></div>
+      <div class="ex-nav"><button class="btn ghost" type="button" id="exPrev">‹ Œuvre précédente</button><button class="btn ghost" type="button" id="exNext">Œuvre suivante ›</button></div>
+    </div>
+  </div>
+  <div class="tourbar" id="tourbar" hidden>
+    <div class="orb" aria-hidden="true"><i></i><i></i><i></i></div>
+    <div class="tb-text"><p class="tb-step" id="tbStep"></p><p id="tbSay" aria-live="polite"></p></div>
+    <div class="tb-btns"><button class="btn ghost" type="button" id="tbPrev">Précédent</button><button class="btn" type="button" id="tbNext">Suivant</button><button class="btn ghost" type="button" id="tbQuit">Quitter la visite</button></div>
+  </div>
+</dialog>
+
+<!-- ===== Accessibilité ===== -->
+<dialog id="a11y" aria-labelledby="a11y-title">
+  <div class="panel">
+    <button class="close" type="button" data-close aria-label="Fermer">×</button>
+    <h2 id="a11y-title">Un musée ouvert à toutes et tous</h2>
+    <p>Réglez la visite comme vous le souhaitez. Vos choix sont gardés dans ce navigateur.</p>
+    <div class="opts">
+      <label class="switch"><input type="checkbox" data-opt="calm"> <span>Réduire les animations</span></label>
+      <label class="switch"><input type="checkbox" data-opt="contrast"> <span>Contraste renforcé</span></label>
+      <label class="switch"><input type="checkbox" data-opt="spaced"> <span>Lecture espacée (lettres et lignes)</span></label>
+      <label class="switch"><input type="checkbox" data-opt="freeze"> <span>Figer la mémoire (les textes ne s'effacent plus)</span></label>
+      <label class="switch"><input type="checkbox" data-opt="flat"> <span>Mode sans 3D (plus léger)</span></label>
+      <label class="switch"><input type="checkbox" data-opt="voice"> <span>Audioguide en synthèse vocale</span></label>
+    </div>
+    <div class="size" role="group" aria-label="Taille du texte">
+      <span>Taille du texte</span>
+      <button class="chip" type="button" data-size="0">A</button>
+      <button class="chip" type="button" data-size="1">A+</button>
+      <button class="chip" type="button" data-size="2">A++</button>
+    </div>
+    <p class="kbd">Au clavier : Tab pour se déplacer, Entrée pour ouvrir, Échap pour fermer, flèches pour parcourir les couloirs et tourner les objets 3D.</p>
+  </div>
+</dialog>
+
+<!-- ===== Lettre de 2046 ===== -->
+<dialog id="letter" aria-labelledby="letter-title">
+  <div class="panel letter">
+    <button class="close" type="button" data-close aria-label="Fermer">×</button>
+    <p class="t-kicker">Les sept fragments sont réunis</p>
+    <h2 id="letter-title">Lettre reçue de 2046</h2>
+    <div id="letterText"></div>
+  </div>
+</dialog>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="js/vendor/three.min.js"></script>
+<script src="js/data.js"></script>
+<script src="js/scenes.js"></script>
+<script src="js/fx.js"></script>
+<script src="js/charts.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
